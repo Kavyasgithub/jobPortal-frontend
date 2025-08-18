@@ -1,3 +1,4 @@
+import { USER_ADD_JOB_HISTORY } from '../constants/userContants';
 import {
   USER_SIGNIN_REQUEST,
   USER_SIGNIN_SUCCESS,
@@ -57,7 +58,7 @@ export const userReducerSignIn = (state = {}, action) => {
 };
 
 //User Profile
-import { USER_ADD_JOB_HISTORY } from '../constants/userContants';
+
 
 export const userReducerProfile = (state = {user: null}, action) => {
   switch (action.type) {
