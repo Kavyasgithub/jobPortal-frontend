@@ -18,6 +18,9 @@ import {
     USER_LIST_RESET
 } from '../constants/userContants';
 
+// ✅ Backend base URL (set in Vercel env variables)
+const API = process.env.REACT_APP_API_URL;
+
 // Add job to user's jobs history (frontend only)
 export const addJobToHistory = (job) => (dispatch, getState) => {
     dispatch({ type: 'USER_ADD_JOB_HISTORY', payload: job });
@@ -36,7 +39,7 @@ export const getAllUsers = () => async (dispatch, getState) => {
                 Authorization: userInfo && userInfo.token ? `Bearer ${userInfo.token}` : '',
             },
         };
-        const { data } = await axios.get('/api/allusers', config);
+        const { data } = await axios.get(`${API}/allusers`, config);
         dispatch({ type: USER_LIST_SUCCESS, payload: data.users });
     } catch (error) {
         dispatch({
@@ -51,64 +54,62 @@ export const getAllUsers = () => async (dispatch, getState) => {
 
 // User Sign In Action
 export const userSignInAction = (user) => async (dispatch) => {
-        dispatch({ type: USER_SIGNIN_REQUEST });
+    dispatch({ type: USER_SIGNIN_REQUEST });
 
-        try{
-        const { data } = await axios.post("/api/signin", user);
+    try {
+        const { data } = await axios.post(`${API}/signin`, user);
 
         dispatch({
             type: USER_SIGNIN_SUCCESS,
-            payload: data.user // store only the user object
+            payload: data.user, // store only the user object
         });
         toast.success('Login successfully!');
-
     } catch (error) {
         dispatch({
             type: USER_SIGNIN_FAIL,
-            payload: error.response.data.error
+            payload: error.response?.data?.error || error.message,
         });
-        toast.error(error.response.data.error || 'Sign in failed');
+        toast.error(error.response?.data?.error || 'Sign in failed');
     }
-}
+};
 
 // USER PROFILE ACTION
 export const userProfileAction = () => async (dispatch) => {
     dispatch({ type: USER_PROFILE_REQUEST });
 
     try {
-        const { data } = await axios.get('/api/me');
+        const { data } = await axios.get(`${API}/me`);
         // The backend returns { success, user }, so pass the whole data object
         dispatch({
             type: USER_PROFILE_SUCCESS,
-            payload: data // pass the whole data object
+            payload: data,
         });
     } catch (error) {
         dispatch({
             type: USER_PROFILE_FAIL,
-            payload: error.response && error.response.data && error.response.data.error ? error.response.data.error : error.message
+            payload: error.response?.data?.error || error.message,
         });
     }
 };
 
-//USER LOGOUT ACTION   
+// USER LOGOUT ACTION
 export const userLogoutAction = () => async (dispatch) => {
     dispatch({ type: USER_LOGOUT_REQUEST });
 
     try {
-        const { data } = await axios.get('/api/logout');
+        const { data } = await axios.get(`${API}/logout`);
 
         dispatch({
             type: USER_LOGOUT_SUCCESS,
-            payload: data
+            payload: data,
         });
         localStorage.removeItem('userInfo');
         toast.success('Logout successfully!');
-
     } catch (error) {
         dispatch({
             type: USER_LOGOUT_FAIL,
-            payload: error.response.data.error
+            payload: error.response?.data?.error || error.message,
         });
-        toast.error(error.response.data.error || 'Logout failed');
+        toast.error(error.response?.data?.error || 'Logout failed');
     }
-}
+};
